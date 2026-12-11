@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=OpenDis (Discord)
+Comment=Launch Discord with OpenDis Direct-Mode voice bypass
+Exec=opendis run discord
+Icon=opendis
+Terminal=false
+Type=Application
+Categories=Network;InstantMessaging;
+StartupNotify=true

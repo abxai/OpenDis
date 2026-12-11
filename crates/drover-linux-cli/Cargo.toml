@@ -1,0 +1,10 @@
+[package]
+name = "drover-linux-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "opendis"
+path = "src/main.rs"
+
+[dependencies]

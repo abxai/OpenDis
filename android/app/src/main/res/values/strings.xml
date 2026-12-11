@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenDis</string>
+    <string name="tile_label">OpenDis</string>
+    <string name="subtitle">Local Direct-Mode Discord voice bypass</string>
+
+    <string name="status_idle">Disconnected</string>
+    <string name="status_active">Active (Local Only)</string>
+    <string name="status_idle_short">Off</string>
+    <string name="status_active_short">Active</string>
+
+    <string name="action_connect">Enable OpenDis</string>
+    <string name="action_disconnect">Disconnect</string>
+
+    <string name="section_stats">LIVE ENGINE STATS</string>
+    <string name="stat_desyncs">Voice Desyncs</string>
+    <string name="stat_udp_packets">UDP Packets</string>
+    <string name="stat_active_flows">Active UDP Flows</string>
+    <string name="stat_tcp_conns">TCP Connections</string>
+
+    <string name="section_packages">SCOPED DISCORD APPS</string>
+    <string name="packages_none">No Discord app detected (install Discord, Beta, Canary, or Aliucord)</string>
+
+    <string name="notif_channel_name">OpenDis Local Bypass</string>
+    <string name="notif_channel_desc">Local per-app packet bypass for Discord voice</string>
+    <string name="notif_title">OpenDis Active</string>
+    <string name="notif_body">Scoped locally to %1$d Discord app(s) — zero remote proxy</string>
+
+    <string name="err_vpn_permission">VPN permission was not granted.</string>
+    <string name="err_no_discord">No Discord app installed (checked com.discord, beta, canary, aliucord).</string>
+    <string name="err_establish_failed">Failed to establish Android TUN interface.</string>
+    <string name="err_native_start_failed">Native Rust packet engine failed to start.</string>
+</resources>

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/drover-core",
+    "crates/drover-win-dll",
+    "crates/drover-win-cli",
+    "crates/drover-win-gui",
+    "crates/drover-android-jni",
+    "crates/drover-linux-preload",
+    "crates/drover-linux-cli",
+]
+
+[profile.release]
+lto = true
+opt-level = "z"
+strip = "symbols"
+codegen-units = 1

@@ -1,0 +1,30 @@
+[package]
+name = "drover-win-dll"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "version"
+crate-type = ["cdylib"]
+
+[target.'cfg(windows)'.dependencies]
+drover-core = { path = "../drover-core" }
+retour = "0.3"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+] }
+
+[target.'cfg(windows)'.dev-dependencies]
+drover-core = { path = "../drover-core" }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinSock",
+    "Win32_System_LibraryLoader",
+] }

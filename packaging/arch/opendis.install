@@ -1,0 +1,13 @@
+post_install() {
+  echo "==> OpenDis installed (/usr/lib/libopendis.so + /usr/bin/opendis)."
+  echo "==> Run 'opendis install' as your normal user to patch your Discord launcher automatically,"
+  echo "==> or launch 'OpenDis (Discord)' from your application menu / run 'opendis run discord'."
+}
+
+post_upgrade() {
+  post_install
+}
+
+post_remove() {
+  echo "==> If you ran 'opendis install' as your user, also run 'opendis uninstall' or remove ~/.local/share/applications/discord*.desktop overrides."
+}

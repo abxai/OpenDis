@@ -1,0 +1,14 @@
+[package]
+name = "drover-linux-preload"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "opendis"
+crate-type = ["cdylib"]
+
+[dependencies]
+drover-core = { path = "../drover-core" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

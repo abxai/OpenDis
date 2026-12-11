@@ -1,0 +1,35 @@
+[package]
+name = "drover-android-jni"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "drover_direct"
+crate-type = ["cdylib"]
+
+[dependencies]
+drover-core = { path = "../drover-core" }
+
+[target.'cfg(unix)'.dependencies]
+jni = "0.21"
+libc = "0.2"
+log = "0.4"
+smoltcp = { version = "0.11", default-features = false, features = [
+    "std",
+    "medium-ip",
+    "proto-ipv4",
+    "socket-tcp",
+] }
+socket2 = "0.5"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "macros", "io-util"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.14"
+
+[dev-dependencies]
+smoltcp = { version = "0.11", default-features = false, features = [
+    "std",
+    "medium-ip",
+    "proto-ipv4",
+    "socket-tcp",
+] }

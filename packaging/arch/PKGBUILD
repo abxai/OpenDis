@@ -1,0 +1,48 @@
+# Maintainer: OpenDis
+pkgname=opendis
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Direct-Mode Discord voice DPI bypass (LD_PRELOAD, zero proxy/VPN)"
+arch=('x86_64')
+url="https://github.com/abxai/OpenDis"
+license=('MIT')
+depends=('glibc')
+makedepends=('rust' 'cargo')
+optdepends=(
+  'discord: Official Discord desktop client'
+  'discord-ptb: Discord PTB desktop client'
+  'discord-canary: Discord Canary desktop client'
+  'vesktop: Vencord desktop client'
+)
+install=opendis.install
+source=()
+sha256sums=()
+
+_repo_root() {
+  if [ -f "$startdir/../../Cargo.toml" ]; then
+    printf '%s\n' "$(cd "$startdir/../.." && pwd)"
+  elif [ -f "$srcdir/Cargo.toml" ]; then
+    printf '%s\n' "$srcdir"
+  else
+    echo "OpenDis Cargo.toml not found" >&2
+    return 1
+  fi
+}
+
+build() {
+  local root
+  root="$(_repo_root)"
+  cd "$root"
+  cargo build --release -p drover-linux-preload -p drover-linux-cli
+}
+
+package() {
+  local root
+  root="$(_repo_root)"
+  cd "$root"
+
+  install -Dm755 "target/release/libopendis.so" "$pkgdir/usr/lib/libopendis.so"
+  install -Dm755 "target/release/opendis" "$pkgdir/usr/bin/opendis"
+  install -Dm644 "assets/branding/opendis-mark-512.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/opendis.png"
+  install -Dm644 "packaging/arch/opendis-discord.desktop" "$pkgdir/usr/share/applications/opendis-discord.desktop"
+}
