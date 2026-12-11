@@ -99,29 +99,42 @@ adb install -r android\app\build\outputs\apk\debug\OpenDis-debug.apk
 
 Zero root required (`LD_PRELOAD` hook on Discord's process — no system-wide VPN or proxy).
 
-### Option A — CachyOS / Arch Package (`makepkg -si`)
+### Option A — 1-Command Quick Install (Recommended for Beginners)
+
+No Git or Rust toolchain required. Downloads the latest prebuilt release into `~/.local/bin` and automatically patches your Discord / Vesktop / Flatpak launchers:
 
 ```bash
-cd packaging/arch
+curl -fsSL https://raw.githubusercontent.com/abxai/OpenDis/main/packaging/linux/install.sh | bash
+```
+
+Then **fully quit Discord** (right-click the system tray icon -> Quit) and reopen Discord normally.
+
+To uninstall later:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/abxai/OpenDis/main/packaging/linux/install.sh | bash -s -- --uninstall
+```
+
+### Option B — CachyOS / Arch Package (`makepkg -si`)
+
+If you prefer a native `pacman` package built from source:
+
+```bash
+sudo pacman -S --needed git base-devel rust
+git clone https://github.com/abxai/OpenDis.git
+cd OpenDis/packaging/arch
 makepkg -si
 opendis install
 ```
 
 This installs `/usr/lib/libopendis.so`, `/usr/bin/opendis`, the **OpenDis (Discord)** menu entry, and patches your user Discord/Vesktop/Flatpak launchers cleanly.
 
-### Option B — Quick Install (Prebuilt `dist/linux-x86_64/` or Source Build)
+### Verify, Debug, or Launch Manually
 
 ```bash
-chmod +x packaging/linux/install.sh
-./packaging/linux/install.sh
-```
-
-Or launch Discord directly one-off:
-
-```bash
-./dist/linux-x86_64/opendis run discord
-# Debug logs:
-OPENDIS_DEBUG=1 ./dist/linux-x86_64/opendis run discord
+opendis status                     # Check detected Discord/Flatpak clients and patch status
+opendis run discord                # Launch Discord directly with OpenDis
+OPENDIS_DEBUG=1 opendis run discord  # Launch with debug logging enabled
 ```
 
 ### Supported Linux Discord Clients
