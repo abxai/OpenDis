@@ -1,0 +1,14 @@
+[package]
+name = "drover-macos-dylib"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+# Built as libopendis_macos.dylib; the macOS CLI installs it as libopendis.dylib.
+# (Distinct name so it never collides with the Linux libopendis.so in a workspace build.)
+name = "opendis_macos"
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+drover-core = { path = "../drover-core" }
+libc = "0.2"

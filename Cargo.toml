@@ -8,6 +8,8 @@ members = [
     "crates/drover-android-jni",
     "crates/drover-linux-preload",
     "crates/drover-linux-cli",
+    "crates/drover-macos-dylib",
+    "crates/drover-macos-cli",
 ]
 
 [profile.release]

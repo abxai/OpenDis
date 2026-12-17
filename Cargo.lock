@@ -139,9 +139,25 @@ version = "0.1.0"
 [[package]]
 name = "drover-linux-cli"
 version = "0.1.0"
+dependencies = [
+ "drover-core",
+ "libc",
+]
 
 [[package]]
 name = "drover-linux-preload"
+version = "0.1.0"
+dependencies = [
+ "drover-core",
+ "libc",
+]
+
+[[package]]
+name = "drover-macos-cli"
+version = "0.1.0"
+
+[[package]]
+name = "drover-macos-dylib"
 version = "0.1.0"
 dependencies = [
  "drover-core",

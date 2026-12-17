@@ -8,3 +8,7 @@ name = "opendis"
 path = "src/main.rs"
 
 [dependencies]
+drover-core = { path = "../drover-core" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

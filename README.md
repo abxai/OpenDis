@@ -1,6 +1,6 @@
 # OpenDis
 
-A streamlined, **Direct-Mode-only** port of [hdrover/discord-drover](https://github.com/hdrover/discord-drover) for **Windows**, **Linux / CachyOS**, and **Android**, sharing the core UDP IP-Discovery detection and decoy burst logic in Rust.
+A streamlined, **Direct-Mode-only** port of [hdrover/discord-drover](https://github.com/hdrover/discord-drover) for **Windows**, **Linux / CachyOS**, **macOS** and **Android** (plus PS5, iPhone/iPad and other devices through a Linux PC's hotspot), sharing the core UDP IP-Discovery detection and decoy burst logic in Rust.
 
 **Download Prebuilt Binaries:** Grab the latest `OpenDis.exe` (Windows), `OpenDis-debug.apk` (Android), and `opendis-linux-x86_64.tar.gz` (Linux / CachyOS) from [GitHub Releases](https://github.com/abxai/OpenDis/releases).
 
@@ -22,7 +22,9 @@ Unlike full proxy/VPN solutions, Direct Mode never routes your traffic through a
 - `crates/drover-win-gui` — Standalone dark-mode Windows GUI installer (`OpenDis.exe`) with `version.dll` and the OpenDis icon embedded inside it.
 - `crates/drover-android-jni` — Native Rust packet engine (`libdrover_direct.so`) for Android's `VpnService` TUN fd: per-flow UDP NAT with `VpnService.protect()` + Direct-Mode decoy burst, plus a transparent `smoltcp` userspace TCP relay.
 - `crates/drover-linux-preload` — Zero-root Linux `LD_PRELOAD` shared library (`libopendis.so`) that intercepts `socket`, `close`, `sendto`, `sendmsg`, `sendmmsg`, and `send` to inject the Direct-Mode UDP decoy burst before Discord's 74-byte IP Discovery packet.
-- `crates/drover-linux-cli` — Static Linux installer & launcher CLI (`opendis`) that patches native `.desktop` launchers, Flatpak overrides, and wraps commands with `LD_PRELOAD`.
+- `crates/drover-linux-cli` — Linux installer & launcher CLI (`opendis`) that patches native `.desktop` launchers, Flatpak overrides, wraps commands with `LD_PRELOAD`, and runs the `opendis ps5` NFQUEUE gateway for consoles on a Wi-Fi hotspot.
+- `crates/drover-macos-dylib` — macOS `DYLD_INSERT_LIBRARIES` library (`libopendis.dylib`) that hooks `socket`, `close`, `sendto`, `send` and `sendmsg` with dyld interposing and injects the same decoy burst.
+- `crates/drover-macos-cli` — macOS installer & launcher (`opendis-macos`): checks Discord's code signature, re-signs it locally if the hardened runtime blocks injection, and creates **OpenDis Discord** launcher apps.
 - `packaging/arch/` & `packaging/linux/` — CachyOS / Arch Linux `PKGBUILD` (`makepkg -si`) and universal `install.sh`.
 - `dist/linux-x86_64/` — Prebuilt x86_64 Linux `libopendis.so` and static `opendis` binary.
 - `android/` — Android Kotlin app (`OpenDis`, package `com.drover.direct`) that scopes the local `VpnService` **strictly to installed Discord apps** (`com.discord`, `com.discord.beta`, `com.discord.canary`, `com.aliucord`), includes a Quick Settings tile, and displays live packet/desync stats.
@@ -143,3 +145,78 @@ OPENDIS_DEBUG=1 opendis run discord  # Launch with debug logging enabled
 - Optional custom decoy payload: set `OPENDIS_PACKET_FILE=/path/to/drover-packet.bin` or place `~/.config/opendis/drover-packet.bin`.
 - To remove user launcher patches & overrides: `opendis uninstall` (or `sudo pacman -R opendis` if installed via `makepkg`).
 
+
+---
+
+## macOS (Apple Silicon & Intel)
+
+Works like the Linux version: Discord is started with `libopendis.dylib` loaded into it. No VPN, no proxy, no paid Apple Developer account.
+
+### Build (on the Mac)
+
+Needs Rust from [rustup.rs](https://rustup.rs) and the Xcode Command Line Tools (`xcode-select --install`):
+
+```bash
+git clone https://github.com/abxai/OpenDis.git
+cd OpenDis
+./scripts/build-macos.sh
+```
+
+Output: `dist/macos/opendis-macos` and `dist/macos/libopendis.dylib` (universal binaries).
+
+### Install
+
+```bash
+./dist/macos/opendis-macos install
+```
+
+This copies OpenDis to `~/Library/Application Support/OpenDis/` and creates an **OpenDis Discord** app in `~/Applications` (findable with Spotlight; drag it to the Dock). Open Discord through that app from now on. If Discord is already open, the launcher restarts it with OpenDis.
+
+**Hardened runtime:** macOS ignores injected libraries for apps signed with Apple's hardened runtime unless the app explicitly allows it. `install` checks Discord's signature. If Discord blocks OpenDis, it asks to re-sign Discord on your Mac (ad-hoc, without the hardened runtime). Side effects of re-signing:
+- macOS asks for microphone/camera access again, and Discord may ask for keychain access or log you out once.
+- Discord's own *app* updates stop installing (its voice/module updates still work). To update, reinstall Discord from discord.com and run `opendis-macos install` again.
+- If `codesign` reports *Operation not permitted*, allow your terminal under **System Settings → Privacy & Security → App Management** and run `install` again.
+
+### Check, debug, remove
+
+```bash
+./dist/macos/opendis-macos status          # Discord apps found and whether OpenDis can load
+./dist/macos/opendis-macos run --debug     # Start Discord in this terminal with debug logging
+./dist/macos/opendis-macos uninstall       # Remove launchers and installed files
+```
+
+`run --debug` prints `[OpenDis] libopendis.dylib loaded into pid …` for each Discord process that loaded the hook, and `injecting UDP decoys…` when you join a voice channel. Supported apps: Discord, Discord PTB, Discord Canary and Vesktop in `/Applications` or `~/Applications`. A custom decoy payload can go in `~/.config/opendis/drover-packet.bin` or `OPENDIS_PACKET_FILE`.
+
+---
+
+## iPhone & iPad
+
+iOS doesn't allow anything to hook another app. The only on-device option is a VPN-style Network Extension, and Apple only allows those for paid Apple Developer Program members, so there is no free iOS app.
+
+Instead, use the same gateway as the PS5: connect the iPhone/iPad to a Linux PC's Wi-Fi hotspot running `sudo opendis ps5` (see [below](#ps5--consoles-via-a-linux-pcs-wi-fi-hotspot)). The gateway works for every device on the hotspot, Discord's iOS app included.
+
+---
+
+## PS5 / Consoles (via a Linux PC's Wi-Fi Hotspot)
+
+Nothing can be installed on a PS5, so OpenDis runs on the PC instead: the PS5 joins the PC's Wi-Fi hotspot, and `opendis ps5` applies the same Direct-Mode decoy burst to the PS5's Discord voice traffic as it passes through the PC. This also works for any other device on the hotspot (Xbox, Switch, a phone, etc.).
+
+**What you need:** a Linux PC with **wired internet (Ethernet)** and a Wi-Fi card that supports AP mode. Most Wi-Fi cards can't act as a hotspot and connect to Wi-Fi at the same time, so the internet connection should come over Ethernet.
+
+1. **Start a hotspot** (skip this if you already have one running):
+   ```bash
+   nmcli device wifi hotspot ifname wlan0 ssid OpenDis password 'choose-a-password'
+   ```
+   You can also use the Hotspot toggle in KDE/GNOME Wi-Fi settings.
+2. **Connect the PS5** to it: *Settings → Network → Settings → Set Up Internet Connection*.
+3. **Start OpenDis** on the PC and leave it running while you play:
+   ```bash
+   sudo opendis ps5
+   ```
+4. Join a Discord voice call on the PS5. Each call prints a line like `Discord voice: decoy burst sent …`.
+
+Press `Ctrl+C` to stop. OpenDis removes its firewall rules on exit; if it was killed instead, run `sudo opendis ps5 stop`.
+
+Options: `--iface <name>` (pick the hotspot interface if several exist), `--queue <n>` (NFQUEUE number, default `4242`), `--packet <file>` (custom decoy payload), `-v` (also log retransmits). `opendis status` shows the hotspot and whether the gateway is active.
+
+**How it works:** an `nftables` table (`ip opendis`) queues only forwarded UDP packets from the hotspot whose payload matches Discord's 74-byte IP Discovery request (`00 01 00 46 …`), after NAT. OpenDis sends the decoys from the same address and port through a raw socket (marked and excluded from conntrack so NAT leaves them alone), waits 50 ms, then releases the real packet. All other traffic stays in the kernel, and the queue uses `bypass`, so the PS5 keeps its internet if OpenDis stops.
