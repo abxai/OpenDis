@@ -9,6 +9,8 @@ license=('MIT')
 depends=('glibc')
 makedepends=('rust' 'cargo')
 optdepends=(
+  'nftables: PS5 / console hotspot gateway (opendis ps5)'
+  'iw: auto-detect the Wi-Fi hotspot for opendis ps5'
   'discord: Official Discord desktop client'
   'discord-ptb: Discord PTB desktop client'
   'discord-canary: Discord Canary desktop client'

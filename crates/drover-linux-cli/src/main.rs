@@ -1,4 +1,6 @@
 mod desktop;
+mod gateway;
+mod nfqueue;
 
 use desktop::{is_managed_desktop_entry, patch_desktop_entry};
 use std::env;
@@ -220,6 +222,8 @@ fn cmd_status() -> i32 {
             flatpaks.join(", ")
         }
     );
+
+    gateway::print_status();
 
     0
 }
@@ -463,6 +467,48 @@ fn cmd_run(cmd_args: Vec<String>) -> i32 {
     }
 }
 
+fn cmd_ps5(args: Vec<String>) -> i32 {
+    let mut opts = gateway::Options {
+        iface: None,
+        queue: gateway::DEFAULT_QUEUE,
+        packet_file: None,
+        verbose: env::var_os("OPENDIS_DEBUG").is_some(),
+    };
+    let mut it = args.into_iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "stop" => return gateway::cmd_ps5_stop(),
+            "--iface" | "-i" => match it.next() {
+                Some(v) => opts.iface = Some(v),
+                None => {
+                    eprintln!("--iface requires an interface name (e.g. wlan0)");
+                    return 2;
+                }
+            },
+            "--queue" => match it.next().and_then(|v| v.parse().ok()) {
+                Some(q) => opts.queue = q,
+                None => {
+                    eprintln!("--queue requires a number between 0 and 65535");
+                    return 2;
+                }
+            },
+            "--packet" => match it.next() {
+                Some(v) => opts.packet_file = Some(PathBuf::from(v)),
+                None => {
+                    eprintln!("--packet requires a file path");
+                    return 2;
+                }
+            },
+            "-v" | "--verbose" => opts.verbose = true,
+            other => {
+                eprintln!("Unknown argument: {other}");
+                return 2;
+            }
+        }
+    }
+    gateway::cmd_ps5(opts)
+}
+
 fn print_usage() {
     println!(
         "opendis — OpenDis Direct-Mode Discord voice bypass for Linux / CachyOS\n\
@@ -471,7 +517,11 @@ fn print_usage() {
            opendis status\n\
            opendis install [--lib <path/to/libopendis.so>]\n\
            opendis uninstall\n\
-           opendis run [command [args...]]"
+           opendis run [command [args...]]\n\
+         \n\
+         PS5 / CONSOLE (connected to this PC's Wi-Fi hotspot, needs root):\n\
+           sudo opendis ps5 [--iface <wifi-iface>] [--queue <n>] [--packet <file>] [-v]\n\
+           sudo opendis ps5 stop      remove leftover firewall rules"
     );
 }
 
@@ -509,6 +559,7 @@ fn run() -> i32 {
         }
         "uninstall" => cmd_uninstall(),
         "run" => cmd_run(args.collect()),
+        "ps5" | "console" | "gateway" => cmd_ps5(args.collect()),
         other => {
             eprintln!("Unknown subcommand: {other}");
             print_usage();
